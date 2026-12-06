@@ -1,0 +1,171 @@
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f4f4;
+    color: #222222;
+    margin: 0;
+    padding: 0;
+}
+
+header {
+    background-color: #1f3b73;
+    color: #ffffff;
+    padding: 15px 25px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+header h1 {
+    margin: 0;
+}
+
+nav {
+    display: flex;
+    gap: 20px;
+}
+
+nav a {
+    color: #ffffff;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+nav a:hover {
+    text-decoration: underline;
+}
+
+main {
+    max-width: 1000px;
+    margin: 20px auto;
+    padding: 0 20px;
+}
+
+section {
+    margin-bottom: 30px;
+}
+
+h2 {
+    color: #1f3b73;
+}
+
+.controls {
+    background-color: #ffffff;
+    border: 1px solid #cccccc;
+    padding: 15px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    align-items: flex-end;
+}
+
+.controls div {
+    display: flex;
+    flex-direction: column;
+}
+
+label {
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+input, select {
+    padding: 8px;
+    border: 1px solid #888888;
+    font-size: 14px;
+}
+
+button {
+    background-color: #1f3b73;
+    color: #ffffff;
+    border: none;
+    padding: 9px 16px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+button:hover {
+    background-color: #2e5299;
+}
+
+#stats-bar {
+    background-color: #e2e8f0;
+    padding: 10px;
+    font-weight: bold;
+}
+
+.card-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.show-card {
+    background-color: #ffffff;
+    border: 1px solid #cccccc;
+    padding: 15px;
+    width: 260px;
+}
+
+.poster-box {
+    background-color: #dddddd;
+    height: 180px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 10px;
+    font-weight: bold;
+}
+
+.details-box {
+    background-color: #ffffff;
+    border: 1px solid #cccccc;
+    padding: 15px;
+    display: flex;
+    gap: 20px;
+}
+
+.details-box .poster-box {
+    width: 160px;
+}
+
+.suggest-form {
+    background-color: #ffffff;
+    border: 1px solid #cccccc;
+    padding: 15px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    align-items: flex-end;
+}
+
+.suggest-form div {
+    display: flex;
+    flex-direction: column;
+}
+
+footer {
+    background-color: #1f3b73;
+    color: #ffffff;
+    text-align: center;
+    padding: 15px;
+}
+
+footer a {
+    color: #cbd5ff;
+}
+
+@media (max-width: 700px) {
+    header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .details-box {
+        flex-direction: column;
+    }
+
+    .show-card {
+        width: 100%;
+    }
+}
