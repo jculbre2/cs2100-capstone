@@ -77,7 +77,7 @@ class TVShow {
     }
 }
 
-// Fetches shows from TVMaze by search term and returns an array of TVShow objects
+// Fetches shows from TVMaze by search term and returns TVShow objects
 async function fetchShows(searchTerm) {
     let url = "https://api.tvmaze.com/search/shows?q=" + encodeURIComponent(searchTerm);
 
@@ -180,7 +180,7 @@ function createShowCard(show) {
     return card;
 }
 
-// Renders all shows into the page using a DocumentFragment
+// Puts all shows into the page using a DocumentFragment
 function renderShows(shows) {
     let container = document.getElementById("shows-container");
     container.textContent = "";
@@ -281,7 +281,6 @@ async function showDetails(showId) {
     detailsContainer.appendChild(img);
     detailsContainer.appendChild(infoDiv);
 
-    // Move keyboard focus to the Close button for accessibility
     document.getElementById("close-details-btn").focus();
 }
 
@@ -400,19 +399,118 @@ async function handleSearch(event) {
     applyFiltersAndSort();
 }
 
-// Attaches event listeners to the search form, dropdowns, and details panel
+// Basic email check
+function isValidEmail(email) {
+    if (email.includes(" ")) {
+        return false;
+    }
+
+    let atIndex = email.indexOf("@");
+    let dotIndex = email.lastIndexOf(".");
+
+    if (atIndex < 1) {
+        return false;
+    }
+    if (dotIndex < atIndex + 2) {
+        return false;
+    }
+    if (dotIndex >= email.length - 1) {
+        return false;
+    }
+
+    return true;
+}
+
+// Shows an inline error message on a form input
+function showFieldError(inputElement, errorElement, message) {
+    inputElement.classList.add("input-error");
+    errorElement.textContent = message;
+}
+
+// Clears an inline error message on a form input
+function clearFieldError(inputElement, errorElement) {
+    inputElement.classList.remove("input-error");
+    errorElement.textContent = "";
+}
+
+// Validates all 3 fields in the Suggest a Show
+function handleSuggestionSubmit(event) {
+    event.preventDefault();
+
+    let nameInput = document.getElementById("user-name");
+    let emailInput = document.getElementById("user-email");
+    let showInput = document.getElementById("recommended-show");
+
+    let nameError = document.getElementById("name-error");
+    let emailError = document.getElementById("email-error");
+    let showError = document.getElementById("show-error");
+    let formMessage = document.getElementById("form-message");
+
+    let nameValue = nameInput.value.trim();
+    let emailValue = emailInput.value.trim();
+    let showValue = showInput.value.trim();
+
+    clearFieldError(nameInput, nameError);
+    clearFieldError(emailInput, emailError);
+    clearFieldError(showInput, showError);
+    formMessage.textContent = "";
+
+    let isValid = true;
+
+    if (nameValue.length < 2) {
+        showFieldError(nameInput, nameError, "Please enter your name (at least 2 letters).");
+        isValid = false;
+    }
+
+    if (emailValue === "") {
+        showFieldError(emailInput, emailError, "Please enter your email address.");
+        isValid = false;
+    } else if (!isValidEmail(emailValue)) {
+        showFieldError(emailInput, emailError, "Please enter a valid email (like name@example.com).");
+        isValid = false;
+    }
+
+    if (showValue.length < 2) {
+        showFieldError(showInput, showError, "Please enter a show title (at least 2 characters).");
+        isValid = false;
+    }
+
+    if (isValid) {
+        formMessage.textContent = "Thanks, " + nameValue + "! Your suggestion for \"" + showValue + "\" has been submitted.";
+        document.getElementById("suggestion-form").reset();
+    }
+}
+
+// Attaches event listeners to all interactive controls and forms
 function setupEventListeners() {
     let searchForm = document.getElementById("search-form");
     let genreFilter = document.getElementById("genre-filter");
     let statusFilter = document.getElementById("status-filter");
     let sortSelect = document.getElementById("sort-select");
     let closeBtn = document.getElementById("close-details-btn");
+    let suggestionForm = document.getElementById("suggestion-form");
+
+    let nameInput = document.getElementById("user-name");
+    let emailInput = document.getElementById("user-email");
+    let showInput = document.getElementById("recommended-show");
 
     searchForm.addEventListener("submit", handleSearch);
     genreFilter.addEventListener("change", applyFiltersAndSort);
     statusFilter.addEventListener("change", applyFiltersAndSort);
     sortSelect.addEventListener("change", applyFiltersAndSort);
     closeBtn.addEventListener("click", closeDetails);
+    suggestionForm.addEventListener("submit", handleSuggestionSubmit);
+
+    // Clear each field's error
+    nameInput.addEventListener("input", function() {
+        clearFieldError(nameInput, document.getElementById("name-error"));
+    });
+    emailInput.addEventListener("input", function() {
+        clearFieldError(emailInput, document.getElementById("email-error"));
+    });
+    showInput.addEventListener("input", function() {
+        clearFieldError(showInput, document.getElementById("show-error"));
+    });
 
     // Close the details panel when the user presses Escape
     document.addEventListener("keydown", function(event) {

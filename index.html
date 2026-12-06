@@ -66,7 +66,7 @@
                 <button type="button" id="close-details-btn">Close (Esc)</button>
             </div>
             <div id="details-container" class="details-box">
-                
+
             </div>
         </section>
 
@@ -75,31 +75,36 @@
             <p id="stats-bar">Loading shows...</p>
 
             <div id="shows-container" class="card-container">
-                
+
             </div>
         </section>
 
         <section id="suggest">
             <h2>Suggest a Show</h2>
-            <form id="suggestion-form" class="suggest-form">
-                <div>
+            <form id="suggestion-form" class="suggest-form" novalidate>
+                <div class="form-group">
                     <label for="user-name">Your Name</label>
-                    <input type="text" id="user-name" name="userName">
+                    <input type="text" id="user-name" name="userName" placeholder="Jay Culbreth">
+                    <span class="error-text" id="name-error"></span>
                 </div>
 
-                <div>
+                <div class="form-group">
                     <label for="user-email">Email</label>
-                    <input type="email" id="user-email" name="userEmail">
+                    <input type="email" id="user-email" name="userEmail" placeholder="name@example.com">
+                    <span class="error-text" id="email-error"></span>
                 </div>
 
-                <div>
+                <div class="form-group">
                     <label for="recommended-show">Show You'd Recommend</label>
-                    <input type="text" id="recommended-show" name="recommendedShow">
+                    <input type="text" id="recommended-show" name="recommendedShow" placeholder="e.g., Breaking Bad">
+                    <span class="error-text" id="show-error"></span>
                 </div>
 
-                <button type="submit">Submit</button>
+                <div class="form-button-wrap">
+                    <button type="submit">Submit</button>
+                </div>
             </form>
-            <p id="form-message"></p>
+            <p id="form-message" class="success-message"></p>
         </section>
     </main>
 
