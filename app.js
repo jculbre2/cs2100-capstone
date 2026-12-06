@@ -91,7 +91,7 @@ async function fetchShows(searchTerm) {
     } catch (error) {
         let statsBar = document.getElementById("stats-bar");
         statsBar.textContent = "Error loading shows from TVMaze. Please try again.";
-        return [];
+        return null;
     }
 }
 
@@ -191,11 +191,137 @@ function renderShows(shows) {
     container.appendChild(fragment);
 }
 
-// Loads a starting set of shows when the page opens
+// Updates the Genre dropdown based on the genres present in the current search results
+function updateGenreOptions(shows) {
+    let genreSelect = document.getElementById("genre-filter");
+    genreSelect.textContent = "";
+
+    let allOption = document.createElement("option");
+    allOption.value = "all";
+    allOption.textContent = "All Genres";
+    genreSelect.appendChild(allOption);
+
+    let uniqueGenres = [];
+    for (let show of shows) {
+        for (let genre of show.genres) {
+            if (!uniqueGenres.includes(genre)) {
+                uniqueGenres.push(genre);
+            }
+        }
+    }
+
+    uniqueGenres.sort();
+
+    for (let genre of uniqueGenres) {
+        let option = document.createElement("option");
+        option.value = genre;
+        option.textContent = genre;
+        genreSelect.appendChild(option);
+    }
+}
+
+// Filters and sorts allShows based on the dropdown selections and re-renders the DOM
+function applyFiltersAndSort() {
+    let selectedGenre = document.getElementById("genre-filter").value;
+    let selectedStatus = document.getElementById("status-filter").value;
+    let selectedSort = document.getElementById("sort-select").value;
+
+    // Filter using .filter()
+    let filteredShows = allShows.filter(function(show) {
+        let matchesGenre = true;
+        if (selectedGenre !== "all") {
+            matchesGenre = show.genres.includes(selectedGenre);
+        }
+
+        let matchesStatus = true;
+        if (selectedStatus !== "all") {
+            matchesStatus = show.status === selectedStatus;
+        }
+
+        return matchesGenre && matchesStatus;
+    });
+
+    // Sort the filtered list
+    if (selectedSort === "rating") {
+        filteredShows.sort(function(a, b) {
+            let ratingA = a.rating !== null ? a.rating : 0;
+            let ratingB = b.rating !== null ? b.rating : 0;
+            return ratingB - ratingA;
+        });
+    } else if (selectedSort === "newest") {
+        filteredShows.sort(function(a, b) {
+            let dateA = a.premiered || "";
+            let dateB = b.premiered || "";
+            if (dateB > dateA) {
+                return 1;
+            }
+            if (dateB < dateA) {
+                return -1;
+            }
+            return 0;
+        });
+    } else if (selectedSort === "title") {
+        filteredShows.sort(function(a, b) {
+            return a.title.localeCompare(b.title);
+        });
+    }
+
+    updateStatsBar(filteredShows);
+    renderShows(filteredShows);
+}
+
+// Handles submitting a new search term
+async function handleSearch(event) {
+    event.preventDefault();
+
+    let searchInput = document.getElementById("search-input");
+    let query = searchInput.value.trim();
+
+    if (query === "") {
+        let statsBar = document.getElementById("stats-bar");
+        statsBar.textContent = "Please type a show name before searching.";
+        return;
+    }
+
+    let statsBar = document.getElementById("stats-bar");
+    statsBar.textContent = "Searching TVMaze for \"" + query + "\"...";
+
+    let results = await fetchShows(query);
+    if (results === null) {
+        return;
+    }
+
+    allShows = results;
+    updateGenreOptions(allShows);
+    document.getElementById("status-filter").value = "all";
+    applyFiltersAndSort();
+}
+
+// Attaches event listeners to the search form and dropdowns
+function setupEventListeners() {
+    let searchForm = document.getElementById("search-form");
+    let genreFilter = document.getElementById("genre-filter");
+    let statusFilter = document.getElementById("status-filter");
+    let sortSelect = document.getElementById("sort-select");
+
+    searchForm.addEventListener("submit", handleSearch);
+    genreFilter.addEventListener("change", applyFiltersAndSort);
+    statusFilter.addEventListener("change", applyFiltersAndSort);
+    sortSelect.addEventListener("change", applyFiltersAndSort);
+}
+
+// Loads a starting set of shows
 async function startApp() {
-    allShows = await fetchShows("stranger things");
-    updateStatsBar(allShows);
-    renderShows(allShows);
+    setupEventListeners();
+
+    let results = await fetchShows("stranger things");
+    if (results === null) {
+        return;
+    }
+
+    allShows = results;
+    updateGenreOptions(allShows);
+    applyFiltersAndSort();
 }
 
 startApp();
