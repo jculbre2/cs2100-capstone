@@ -9,16 +9,18 @@
 </head>
 <body>
 
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
     <header>
         <h1>VideoLens</h1>
-        <nav>
+        <nav aria-label="Main navigation">
             <a href="#explore">Explore</a>
-            <a href="#results">Top Rated</a>
+            <a href="#results" id="top-rated-link">Top Rated</a>
             <a href="#suggest">Suggest a Show</a>
         </nav>
     </header>
 
-    <main>
+    <main id="main-content">
         <section id="explore">
             <h2>Search Shows</h2>
             <form id="search-form" class="controls">
@@ -60,19 +62,19 @@
             </form>
         </section>
 
-        <section id="details" class="hidden">
+        <section id="details" class="hidden" aria-label="Selected show details">
             <div class="details-header">
                 <h2>Show Details</h2>
                 <button type="button" id="close-details-btn">Close (Esc)</button>
             </div>
             <div id="details-container" class="details-box">
-
+   
             </div>
         </section>
 
         <section id="results">
             <h2>Show Results</h2>
-            <p id="stats-bar">Loading shows...</p>
+            <p id="stats-bar" aria-live="polite">Loading shows...</p>
 
             <div id="shows-container" class="card-container">
 
@@ -84,32 +86,32 @@
             <form id="suggestion-form" class="suggest-form" novalidate>
                 <div class="form-group">
                     <label for="user-name">Your Name</label>
-                    <input type="text" id="user-name" name="userName" placeholder="Jay Culbreth">
-                    <span class="error-text" id="name-error"></span>
+                    <input type="text" id="user-name" name="userName" placeholder="Jay Culbreth" aria-describedby="name-error">
+                    <span class="error-text" id="name-error" aria-live="polite"></span>
                 </div>
 
                 <div class="form-group">
                     <label for="user-email">Email</label>
-                    <input type="email" id="user-email" name="userEmail" placeholder="name@example.com">
-                    <span class="error-text" id="email-error"></span>
+                    <input type="email" id="user-email" name="userEmail" placeholder="name@example.com" aria-describedby="email-error">
+                    <span class="error-text" id="email-error" aria-live="polite"></span>
                 </div>
 
                 <div class="form-group">
                     <label for="recommended-show">Show You'd Recommend</label>
-                    <input type="text" id="recommended-show" name="recommendedShow" placeholder="e.g., Breaking Bad">
-                    <span class="error-text" id="show-error"></span>
+                    <input type="text" id="recommended-show" name="recommendedShow" placeholder="e.g., Breaking Bad" aria-describedby="show-error">
+                    <span class="error-text" id="show-error" aria-live="polite"></span>
                 </div>
 
                 <div class="form-button-wrap">
                     <button type="submit">Submit</button>
                 </div>
             </form>
-            <p id="form-message" class="success-message"></p>
+            <p id="form-message" class="success-message" aria-live="polite"></p>
         </section>
     </main>
 
     <footer>
-        <p>Data from <a href="https://www.tvmaze.com/api">TVMaze</a> | Made by Jay Culbreth</p>
+        <p>Data from <a href="https://www.tvmaze.com/api" target="_blank" rel="noopener noreferrer">TVMaze</a> | Made by Jay Culbreth</p>
     </footer>
 
     <script src="app.js"></script>

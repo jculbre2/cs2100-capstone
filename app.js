@@ -1,6 +1,9 @@
 // Stores the shows we get back from TVMaze
 let allShows = [];
 
+// Remembers which View details button opened the details panel
+let lastFocusedButton = null;
+
 // Removes HTML tags like <p> and <b> from TVMaze summaries
 function removeHtmlTags(text) {
     if (!text) {
@@ -167,7 +170,9 @@ function createShowCard(show) {
     let detailsBtn = document.createElement("button");
     detailsBtn.type = "button";
     detailsBtn.textContent = "View details";
+    detailsBtn.setAttribute("aria-label", "View details for " + show.title);
     detailsBtn.addEventListener("click", function() {
+        lastFocusedButton = detailsBtn;
         showDetails(show.id);
     });
 
@@ -284,13 +289,22 @@ async function showDetails(showId) {
     document.getElementById("close-details-btn").focus();
 }
 
-// Hides the Show Details panel
+// Hides the Show Details panel and returns focus to the button that opened it
 function closeDetails() {
     let detailsSection = document.getElementById("details");
     let detailsContainer = document.getElementById("details-container");
 
+    if (detailsSection.classList.contains("hidden")) {
+        return;
+    }
+
     detailsSection.classList.add("hidden");
     detailsContainer.textContent = "";
+
+    if (lastFocusedButton) {
+        lastFocusedButton.focus();
+        lastFocusedButton = null;
+    }
 }
 
 // Updates the Genre dropdown based on the genres present in the current search results
@@ -380,6 +394,7 @@ async function handleSearch(event) {
     if (query === "") {
         let statsBar = document.getElementById("stats-bar");
         statsBar.textContent = "Please type a show name before searching.";
+        searchInput.focus();
         return;
     }
 
@@ -424,12 +439,14 @@ function isValidEmail(email) {
 // Shows an inline error message on a form input
 function showFieldError(inputElement, errorElement, message) {
     inputElement.classList.add("input-error");
+    inputElement.setAttribute("aria-invalid", "true");
     errorElement.textContent = message;
 }
 
 // Clears an inline error message on a form input
 function clearFieldError(inputElement, errorElement) {
     inputElement.classList.remove("input-error");
+    inputElement.removeAttribute("aria-invalid");
     errorElement.textContent = "";
 }
 
@@ -455,30 +472,39 @@ function handleSuggestionSubmit(event) {
     clearFieldError(showInput, showError);
     formMessage.textContent = "";
 
-    let isValid = true;
+    let firstInvalidInput = null;
 
     if (nameValue.length < 2) {
         showFieldError(nameInput, nameError, "Please enter your name (at least 2 letters).");
-        isValid = false;
+        firstInvalidInput = nameInput;
     }
 
     if (emailValue === "") {
         showFieldError(emailInput, emailError, "Please enter your email address.");
-        isValid = false;
+        if (!firstInvalidInput) {
+            firstInvalidInput = emailInput;
+        }
     } else if (!isValidEmail(emailValue)) {
         showFieldError(emailInput, emailError, "Please enter a valid email (like name@example.com).");
-        isValid = false;
+        if (!firstInvalidInput) {
+            firstInvalidInput = emailInput;
+        }
     }
 
     if (showValue.length < 2) {
         showFieldError(showInput, showError, "Please enter a show title (at least 2 characters).");
-        isValid = false;
+        if (!firstInvalidInput) {
+            firstInvalidInput = showInput;
+        }
     }
 
-    if (isValid) {
-        formMessage.textContent = "Thanks, " + nameValue + "! Your suggestion for \"" + showValue + "\" has been submitted.";
-        document.getElementById("suggestion-form").reset();
+    if (firstInvalidInput) {
+        firstInvalidInput.focus();
+        return;
     }
+
+    formMessage.textContent = "Thanks, " + nameValue + "! Your suggestion for \"" + showValue + "\" has been submitted.";
+    document.getElementById("suggestion-form").reset();
 }
 
 // Attaches event listeners to all interactive controls and forms
@@ -488,6 +514,7 @@ function setupEventListeners() {
     let statusFilter = document.getElementById("status-filter");
     let sortSelect = document.getElementById("sort-select");
     let closeBtn = document.getElementById("close-details-btn");
+    let topRatedLink = document.getElementById("top-rated-link");
     let suggestionForm = document.getElementById("suggestion-form");
 
     let nameInput = document.getElementById("user-name");
@@ -500,6 +527,12 @@ function setupEventListeners() {
     sortSelect.addEventListener("change", applyFiltersAndSort);
     closeBtn.addEventListener("click", closeDetails);
     suggestionForm.addEventListener("submit", handleSuggestionSubmit);
+
+    // Sort by top rating when clicking "Top Rated" in the navigation bar
+    topRatedLink.addEventListener("click", function() {
+        sortSelect.value = "rating";
+        applyFiltersAndSort();
+    });
 
     // Clear each field's error
     nameInput.addEventListener("input", function() {

@@ -2,8 +2,34 @@ body {
     font-family: Arial, sans-serif;
     background-color: #f4f4f4;
     color: #222222;
+    line-height: 1.5;
     margin: 0;
     padding: 0;
+}
+
+.skip-link {
+    position: absolute;
+    left: -9999px;
+    top: 10px;
+    background-color: #ffffff;
+    color: #1f3b73;
+    padding: 8px 14px;
+    font-weight: bold;
+    border: 2px solid #1f3b73;
+    text-decoration: none;
+}
+
+.skip-link:focus {
+    left: 10px;
+    z-index: 100;
+}
+
+a:focus,
+button:focus,
+input:focus,
+select:focus {
+    outline: 3px solid #d97706;
+    outline-offset: 2px;
 }
 
 header {
@@ -74,8 +100,10 @@ label {
 
 input, select {
     padding: 8px;
-    border: 1px solid #888888;
+    border: 1px solid #555555;
     font-size: 14px;
+    color: #222222;
+    background-color: #ffffff;
 }
 
 button {
@@ -84,6 +112,7 @@ button {
     border: none;
     padding: 9px 16px;
     font-size: 14px;
+    font-weight: bold;
     cursor: pointer;
 }
 
@@ -93,6 +122,7 @@ button:hover {
 
 #stats-bar {
     background-color: #e2e8f0;
+    color: #1a202c;
     padding: 10px;
     font-weight: bold;
 }
@@ -160,7 +190,7 @@ button:hover {
 }
 
 .form-button-wrap {
-    padding-top: 23px;
+    padding-top: 26px;
 }
 
 .input-error {
@@ -170,6 +200,7 @@ button:hover {
 .error-text {
     color: #b91c1c;
     font-size: 13px;
+    font-weight: bold;
     min-height: 18px;
     margin-top: 4px;
 }
@@ -188,7 +219,8 @@ footer {
 }
 
 footer a {
-    color: #cbd5ff;
+    color: #ffffff;
+    text-decoration: underline;
 }
 
 @media (max-width: 700px) {
