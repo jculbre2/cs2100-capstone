@@ -47,6 +47,14 @@ class TVShow {
             this.network = "Unknown";
         }
 
+        if (showData.schedule && showData.schedule.days && showData.schedule.days.length > 0) {
+            let days = showData.schedule.days.join(", ");
+            let time = showData.schedule.time ? " at " + showData.schedule.time : "";
+            this.schedule = days + time;
+        } else {
+            this.schedule = "Not listed";
+        }
+
         if (showData.image) {
             this.poster = showData.image.medium;
         } else {
@@ -69,7 +77,7 @@ class TVShow {
     }
 }
 
-// Fetches shows from TVMaze by search term and returns TVShow objects
+// Fetches shows from TVMaze by search term and returns an array of TVShow objects
 async function fetchShows(searchTerm) {
     let url = "https://api.tvmaze.com/search/shows?q=" + encodeURIComponent(searchTerm);
 
@@ -159,6 +167,9 @@ function createShowCard(show) {
     let detailsBtn = document.createElement("button");
     detailsBtn.type = "button";
     detailsBtn.textContent = "View details";
+    detailsBtn.addEventListener("click", function() {
+        showDetails(show.id);
+    });
 
     card.appendChild(img);
     card.appendChild(title);
@@ -169,7 +180,7 @@ function createShowCard(show) {
     return card;
 }
 
-// Puts all shows into the page using a DocumentFragment
+// Renders all shows into the page using a DocumentFragment
 function renderShows(shows) {
     let container = document.getElementById("shows-container");
     container.textContent = "";
@@ -189,6 +200,98 @@ function renderShows(shows) {
     }
 
     container.appendChild(fragment);
+}
+
+// Fetches and renders the full details and cast for one clicked show
+async function showDetails(showId) {
+    let detailsSection = document.getElementById("details");
+    let detailsContainer = document.getElementById("details-container");
+
+    detailsSection.classList.remove("hidden");
+    detailsContainer.textContent = "Loading show details...";
+    detailsSection.scrollIntoView({ behavior: "smooth" });
+
+    let rawData = await fetchShowDetails(showId);
+
+    if (!rawData) {
+        detailsContainer.textContent = "Could not load details for this show.";
+        return;
+    }
+
+    let show = new TVShow(rawData);
+    detailsContainer.textContent = "";
+
+    let img = document.createElement("img");
+    img.src = show.poster;
+    img.alt = "Poster for " + show.title;
+    img.className = "details-poster";
+
+    let infoDiv = document.createElement("div");
+
+    let title = document.createElement("h3");
+    title.textContent = show.title;
+
+    let meta = document.createElement("p");
+    meta.textContent = "Rating: " + show.getRatingText() +
+        " | Network: " + show.network +
+        " | Status: " + show.status;
+
+    let genres = document.createElement("p");
+    genres.textContent = "Genres: " + show.getGenreText();
+
+    let schedule = document.createElement("p");
+    schedule.textContent = "Schedule: " + show.schedule;
+
+    let summary = document.createElement("p");
+    summary.textContent = show.summary;
+
+    let castHeading = document.createElement("h4");
+    castHeading.textContent = "Main Cast";
+
+    let castList = document.createElement("ul");
+    castList.className = "cast-list";
+
+    let castData = [];
+    if (rawData._embedded && rawData._embedded.cast) {
+        castData = rawData._embedded.cast;
+    }
+
+    if (castData.length === 0) {
+        let emptyItem = document.createElement("li");
+        emptyItem.textContent = "No cast information available.";
+        castList.appendChild(emptyItem);
+    } else {
+        let limit = Math.min(6, castData.length);
+        for (let i = 0; i < limit; i++) {
+            let member = castData[i];
+            let li = document.createElement("li");
+            li.textContent = member.person.name + " as " + member.character.name;
+            castList.appendChild(li);
+        }
+    }
+
+    infoDiv.appendChild(title);
+    infoDiv.appendChild(meta);
+    infoDiv.appendChild(genres);
+    infoDiv.appendChild(schedule);
+    infoDiv.appendChild(summary);
+    infoDiv.appendChild(castHeading);
+    infoDiv.appendChild(castList);
+
+    detailsContainer.appendChild(img);
+    detailsContainer.appendChild(infoDiv);
+
+    // Move keyboard focus to the Close button for accessibility
+    document.getElementById("close-details-btn").focus();
+}
+
+// Hides the Show Details panel
+function closeDetails() {
+    let detailsSection = document.getElementById("details");
+    let detailsContainer = document.getElementById("details-container");
+
+    detailsSection.classList.add("hidden");
+    detailsContainer.textContent = "";
 }
 
 // Updates the Genre dropdown based on the genres present in the current search results
@@ -226,7 +329,6 @@ function applyFiltersAndSort() {
     let selectedStatus = document.getElementById("status-filter").value;
     let selectedSort = document.getElementById("sort-select").value;
 
-    // Filter using .filter()
     let filteredShows = allShows.filter(function(show) {
         let matchesGenre = true;
         if (selectedGenre !== "all") {
@@ -241,7 +343,6 @@ function applyFiltersAndSort() {
         return matchesGenre && matchesStatus;
     });
 
-    // Sort the filtered list
     if (selectedSort === "rating") {
         filteredShows.sort(function(a, b) {
             let ratingA = a.rating !== null ? a.rating : 0;
@@ -283,6 +384,8 @@ async function handleSearch(event) {
         return;
     }
 
+    closeDetails();
+
     let statsBar = document.getElementById("stats-bar");
     statsBar.textContent = "Searching TVMaze for \"" + query + "\"...";
 
@@ -297,17 +400,26 @@ async function handleSearch(event) {
     applyFiltersAndSort();
 }
 
-// Attaches event listeners to the search form and dropdowns
+// Attaches event listeners to the search form, dropdowns, and details panel
 function setupEventListeners() {
     let searchForm = document.getElementById("search-form");
     let genreFilter = document.getElementById("genre-filter");
     let statusFilter = document.getElementById("status-filter");
     let sortSelect = document.getElementById("sort-select");
+    let closeBtn = document.getElementById("close-details-btn");
 
     searchForm.addEventListener("submit", handleSearch);
     genreFilter.addEventListener("change", applyFiltersAndSort);
     statusFilter.addEventListener("change", applyFiltersAndSort);
     sortSelect.addEventListener("change", applyFiltersAndSort);
+    closeBtn.addEventListener("click", closeDetails);
+
+    // Close the details panel when the user presses Escape
+    document.addEventListener("keydown", function(event) {
+        if (event.key === "Escape") {
+            closeDetails();
+        }
+    });
 }
 
 // Loads a starting set of shows
