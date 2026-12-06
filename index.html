@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="VideoLens lets you search, filter, compare, and inspect TV series in real time using live data from the TVMaze API.">
+    <title>VideoLens | TV Series Explorer</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <header class="site-header">
+        <div class="header-container">
+            <h1 class="site-logo">VideoLens</h1>
+            <nav aria-label="Main navigation">
+                <ul class="nav-links">
+                    <li><a href="#explore">Explore</a></li>
+                    <li><a href="#results">Top Rated</a></li>
+                    <li><a href="#suggest-show">Suggest a Show</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <section id="explore" class="controls-section" aria-labelledby="explore-heading">
+            <h2 id="explore-heading">Explore Television Series</h2>
+            <form id="search-form" class="controls-bar">
+                <div class="control-group search-group">
+                    <label for="search-input">Search for a show</label>
+                    <input
+                        type="search"
+                        id="search-input"
+                        name="search"
+                        placeholder="Search for a show... (like Batman)"
+                    >
+                </div>
+
+                <div class="control-group">
+                    <label for="genre-filter">Genre</label>
+                    <select id="genre-filter" name="genre">
+                        <option value="all">All Genres</option>
+                        <option value="Drama">Drama</option>
+                        <option value="Comedy">Comedy</option>
+                        <option value="Science-Fiction">Sci-Fi</option>
+                        <option value="Action">Action</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label for="status-filter">Status</label>
+                    <select id="status-filter" name="status">
+                        <option value="all">All Statuses</option>
+                        <option value="Running">Running</option>
+                        <option value="Ended">Ended</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label for="sort-select">Sort By</label>
+                    <select id="sort-select" name="sort">
+                        <option value="rating">Top Rating</option>
+                        <option value="newest">Newest</option>
+                        <option value="title">A to Z</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="btn-primary">Search</button>
+            </form>
+        </section>
+
+        <section class="stats-section" aria-label="Search summary">
+            <h2 class="sr-only">Results Summary</h2>
+            <p id="stats-bar" class="stats-bar">3 sample shows loaded | Avg rating: 8.2</p>
+        </section>
+
+        <section id="results" class="results-section" aria-labelledby="results-heading">
+            <h2 id="results-heading">Matching Shows</h2>
+            <div id="shows-container" class="shows-flex-grid">
+                <article class="show-card">
+                    <div class="poster-placeholder" role="img" aria-label="Placeholder poster for Sample Drama Show">
+                        Poster
+                    </div>
+                    <div class="card-body">
+                        <h3>Sample Show 1</h3>
+                        <p class="card-meta">Drama &bull; Rating: 8.2/10</p>
+                        <button type="button" class="btn-secondary">View details &gt;</button>
+                    </div>
+                </article>
+
+                <article class="show-card">
+                    <div class="poster-placeholder" role="img" aria-label="Placeholder poster for Sample Sci-Fi Show">
+                        Poster
+                    </div>
+                    <div class="card-body">
+                        <h3>Sample Show 2</h3>
+                        <p class="card-meta">Sci-Fi &bull; Rating: 8.6/10</p>
+                        <button type="button" class="btn-secondary">View details &gt;</button>
+                    </div>
+                </article>
+
+                <article class="show-card">
+                    <div class="poster-placeholder" role="img" aria-label="Placeholder poster for Sample Comedy Show">
+                        Poster
+                    </div>
+                    <div class="card-body">
+                        <h3>Sample Show 3</h3>
+                        <p class="card-meta">Comedy &bull; Rating: 7.9/10</p>
+                        <button type="button" class="btn-secondary">View details &gt;</button>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <section id="show-details" class="details-section" aria-labelledby="details-heading">
+            <h2 id="details-heading">Show Details Preview</h2>
+            <div class="details-card">
+                <div class="poster-placeholder details-poster" role="img" aria-label="Selected show poster placeholder">
+                    Poster
+                </div>
+                <div class="details-info">
+                    <h3>Selected Show Title</h3>
+                    <p><strong>Rating:</strong> 8.6/10 | <strong>Network:</strong> AMC | <strong>Status:</strong> Running</p>
+                    <p>Plot summary and cast list from TVMaze will render here when a user selects a show card.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3-Field Recommendation Form -->
+        <section id="suggest-show" class="form-section" aria-labelledby="suggest-heading">
+            <h2 id="suggest-heading">Suggest a Show</h2>
+            <form id="suggestion-form" class="suggestion-form" novalidate>
+                <div class="form-field">
+                    <label for="user-name">Your Name</label>
+                    <input type="text" id="user-name" name="userName" placeholder="Jay Culbreth" required>
+                    <span class="error-msg" id="name-error" aria-live="polite"></span>
+                </div>
+
+                <div class="form-field">
+                    <label for="user-email">Email</label>
+                    <input type="email" id="user-email" name="userEmail" placeholder="you@example.com" required>
+                    <span class="error-msg" id="email-error" aria-live="polite"></span>
+                </div>
+
+                <div class="form-field">
+                    <label for="recommended-show">Show You'd Recommend</label>
+                    <input type="text" id="recommended-show" name="recommendedShow" placeholder="e.g., Severance" required>
+                    <span class="error-msg" id="show-error" aria-live="polite"></span>
+                </div>
+
+                <button type="submit" class="btn-primary">Submit Suggestion</button>
+            </form>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <p>Data from <a href="https://www.tvmaze.com/api" target="_blank" rel="noopener noreferrer">TVMaze</a> | Made by Jay Culbreth</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
